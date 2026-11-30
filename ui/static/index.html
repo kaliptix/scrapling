@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scrapling — Playground</title>
+    <meta
+      name="description"
+      content="Scrapling Playground — fetch pages, select elements, and extract Markdown, HTML, or text in the browser."
+    />
+    <link rel="icon" href="/static/logo.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700&family=Sora:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <div class="grid-glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand-mark" href="#top" aria-label="Scrapling home">
+        <img src="/static/logo.png" alt="" width="36" height="36" />
+        <span>Scrapling</span>
+      </a>
+      <nav class="topnav">
+        <a href="#playground">Playground</a>
+        <a href="https://scrapling.readthedocs.io/en/latest/" target="_blank" rel="noopener"
+          >Docs</a
+        >
+        <a href="https://github.com/D4Vinci/Scrapling" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="brand-lockup">
+            <img class="hero-logo" src="/static/logo.png" alt="Scrapling" width="88" height="88" />
+            <span class="brand-word">Scrapling</span>
+          </p>
+          <h1>Effortless Web Scraping for the Modern Web</h1>
+          <p class="lede">
+            Fetch a page, aim a CSS selector, and pull clean Markdown, HTML, or text — without
+            leaving the browser.
+          </p>
+          <div class="cta-row">
+            <a class="btn primary" href="#playground">Open Playground</a>
+            <a
+              class="btn ghost"
+              href="https://scrapling.readthedocs.io/en/latest/"
+              target="_blank"
+              rel="noopener"
+              >Read the docs</a
+            >
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="scanline"></div>
+          <pre class="hero-code"><code><span class="k">from</span> scrapling.fetchers <span class="k">import</span> Fetcher
+
+page = Fetcher.get(<span class="s">'https://quotes.toscrape.com/'</span>)
+quotes = page.css(<span class="s">'.quote .text::text'</span>).getall()
+<span class="k">print</span>(quotes)</code></pre>
+        </div>
+      </section>
+
+      <section id="playground" class="playground">
+        <div class="section-head">
+          <h2>Playground</h2>
+          <p>Point Scrapling at a URL and extract what you need.</p>
+        </div>
+
+        <div class="presets" id="presets" role="list"></div>
+
+        <form id="scrape-form" class="scrape-form" autocomplete="off">
+          <label class="field url-field">
+            <span>URL</span>
+            <input
+              id="url"
+              name="url"
+              type="url"
+              required
+              placeholder="https://quotes.toscrape.com/"
+              value="https://quotes.toscrape.com/"
+            />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Fetcher</span>
+              <select id="mode" name="mode">
+                <option value="http" selected>HTTP (Fetcher)</option>
+                <option value="stealthy">Stealthy browser</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Output</span>
+              <select id="output" name="output">
+                <option value="markdown" selected>Markdown</option>
+                <option value="html">HTML</option>
+                <option value="text">Text</option>
+                <option value="json_fields">JSON fields</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>CSS selector <em>(optional)</em></span>
+            <input
+              id="css_selector"
+              name="css_selector"
+              type="text"
+              placeholder=".quote"
+              value=".quote"
+              spellcheck="false"
+            />
+          </label>
+
+          <div id="fields-panel" class="fields-panel hidden">
+            <label class="field">
+              <span>Field map <em>(JSON object of name → CSS)</em></span>
+              <textarea id="fields" name="fields" rows="4" spellcheck="false">{
+  "text": ".text::text",
+  "author": ".author::text"
+}</textarea>
+            </label>
+          </div>
+
+          <label class="check">
+            <input id="ai_targeted" name="ai_targeted" type="checkbox" />
+            <span>AI-targeted clean (main content only)</span>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary" id="run-btn">
+              <span class="btn-label">Scrape</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="btn ghost" id="copy-btn" disabled>Copy result</button>
+          </div>
+        </form>
+
+        <div class="result-shell" aria-live="polite">
+          <div class="result-meta" id="result-meta">
+            <span class="meta-pill idle">Ready</span>
+          </div>
+          <pre class="result-body" id="result-body"><code>Run a scrape to see extracted content here.</code></pre>
+        </div>
+      </section>
+
+      <section class="capabilities">
+        <div class="section-head">
+          <h2>Built on Scrapling</h2>
+          <p>The same engine powering Python, CLI, spiders, and MCP.</p>
+        </div>
+        <ul class="cap-list">
+          <li>
+            <strong>Fetch &amp; interact</strong>
+            <span>Fast HTTP, stealth browsers, and session-aware crawling.</span>
+          </li>
+          <li>
+            <strong>Parse &amp; extract</strong>
+            <span>CSS, XPath, adaptive tracking, and clean Markdown output.</span>
+          </li>
+          <li>
+            <strong>Crawl &amp; export</strong>
+            <span>Concurrent spiders with retries, proxies, and JSON/CSV exports.</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Local playground for
+        <a href="https://github.com/D4Vinci/Scrapling" target="_blank" rel="noopener">Scrapling</a>
+        · binds to <code>127.0.0.1</code> by default
+      </p>
+    </footer>
+
+    <script src="/static/app.js" type="module"></script>
+  </body>
+</html>

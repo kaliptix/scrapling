@@ -661,6 +661,36 @@ def fetch(
     __Request_and_Save(StealthyFetcher.fetch, url, output_file, css_selector, ai_targeted=ai_targeted, **kwargs)
 
 
+@command(help="Launch the Scrapling Playground web UI (local only).")
+@option("--host", default="127.0.0.1", show_default=True, help="Host interface to bind")
+@option("--port", default=8765, show_default=True, type=int, help="Port to listen on")
+def ui(host, port):  # pragma: no cover
+    """Serve the Scrapling Playground at http://HOST:PORT"""
+    try:
+        import uvicorn
+    except ImportError as exc:
+        raise ModuleNotFoundError(
+            "Playground UI requires uvicorn and fastapi. Install with: pip install -r ui/requirements.txt"
+        ) from exc
+
+    from pathlib import Path
+    import sys
+
+    candidates = [
+        Path(__file__).resolve().parents[1] / "ui",
+        Path.cwd() / "ui",
+    ]
+    ui_dir = next((path for path in candidates if path.joinpath("server.py").is_file()), None)
+    if ui_dir is None:
+        raise UsageError(
+            "Playground UI not found. Run from a Scrapling checkout that includes the ui/ directory."
+        )
+
+    sys.path.insert(0, str(ui_dir))
+    print(f"Scrapling Playground → http://{host}:{port}")
+    uvicorn.run("server:app", host=host, port=port, reload=False)
+
+
 @group()
 @version_option(version=__version__, prog_name="Scrapling")
 def main():
@@ -672,3 +702,4 @@ main.add_command(install)
 main.add_command(shell)
 main.add_command(extract)
 main.add_command(mcp)
+main.add_command(ui)
